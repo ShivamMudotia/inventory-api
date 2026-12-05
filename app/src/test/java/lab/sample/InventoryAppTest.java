@@ -49,15 +49,17 @@ class InventoryAppTest {
 
     @Test
     void rejectsWrites() throws Exception {
-        assertResponse("POST", "/stock/pencils", 405, "Method not allowed");
+        HttpResponse<String> response = assertResponse("POST", "/stock/pencils", 405, "Method not allowed");
+        assertEquals("GET", response.headers().firstValue("Allow").orElseThrow());
     }
 
-    private void assertResponse(String method, String path, int status, String body) throws Exception {
+    private HttpResponse<String> assertResponse(String method, String path, int status, String body) throws Exception {
         URI uri = URI.create("http://127.0.0.1:" + server.getAddress().getPort() + path);
         HttpRequest request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(5))
                 .method(method, HttpRequest.BodyPublishers.noBody()).build();
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
         assertEquals(status, response.statusCode());
         assertEquals(body + "\n", response.body());
+        return response;
     }
 }
